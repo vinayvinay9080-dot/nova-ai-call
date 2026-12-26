@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>NOVA AI CALL — Built by Vinay</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <div class="logo" aria-hidden="true">✦</div>
+    <div>
+      <div class="brand-name">NOVA AI CALL</div>
+      <div class="brand-sub">Built by Vinay</div>
+    </div>
+  </div>
+  <button id="themeBtn" class="icon-btn" title="Dark / light theme">◐</button>
+</header>
+
+<main id="app">
+  <!-- ================= HOME ================= -->
+  <section id="tab-home" class="tab active">
+    <div class="hero card">
+      <div class="hero-row">
+        <div>
+          <h1 id="heroTitle">AI call assistant</h1>
+          <p id="heroStatus" class="muted">Checking setup…</p>
+        </div>
+        <label class="switch" title="Assistant on/off">
+          <input type="checkbox" id="assistantOn">
+          <span></span>
+        </label>
+      </div>
+      <div class="chips">
+        <span class="chip" id="chipMode">Unknown + on-reject</span>
+        <span class="chip" id="chipVoice">Voice: —</span>
+        <span class="chip" id="chipLang">Language: Auto</span>
+        <span class="chip warn" id="chipKey">Gemini key: not saved</span>
+      </div>
+      <p class="honest">Honest note: this free app screens calls, identifies
+      unknown callers, silences suspected spam and sends an AI message when
+      you reject a call. Android does not let any normal app talk inside a
+      SIM call — real AI talking calls need a telephony provider.</p>
+    </div>
+
+    <h2>Setup checklist</h2>
+    <div class="card" id="setupList"></div>
+
+    <h2>Recent calls</h2>
+    <div class="card" id="recentCalls"><p class="muted">No calls yet.</p></div>
+  </section>
+
+  <!-- ================= CALLS ================= -->
+  <section id="tab-calls" class="tab">
+    <h1>Calls</h1>
+
+    <div class="card">
+      <div class="row-between">
+        <h2 class="no-margin">AI conversation session</h2>
+        <span class="chip" id="sessionTimer">00:00</span>
+      </div>
+      <p class="muted small">In-app AI message / practice session — clearly
+      <b>not</b> a live cellular call. Use it to test how NOVA talks, or let a
+      caller speak here. NOVA always introduces itself as an AI assistant.</p>
+      <div class="grid2">
+        <label>Caller name / number
+          <input id="callerInfo" type="text" placeholder="e.g. Delivery agent">
+        </label>
+        <label>Call type
+          <select id="callType">
+            <option>Unknown caller</option>
+            <option>Delivery coordination</option>
+            <option>Appointment</option>
+            <option>Service enquiry</option>
+            <option>Business call</option>
+            <option>Personal message</option>
+            <option>Suspected spam</option>
+          </select>
+        </label>
+      </div>
+      <div class="wave" id="wave" aria-hidden="true">
+        <span></span><span></span><span></span><span></span><span></span>
+        <span></span><span></span><span></span><span></span><span></span>
+      </div>
+      <p class="muted small" id="sessionStatus">Session not started.</p>
+      <div id="transcript" class="transcript"></div>
+      <div class="row gap">
+        <button id="startSessionBtn" class="btn primary">▶ Start session</button>
+        <button id="micBtn" class="btn" disabled>🎙 Caller speaks</button>
+        <button id="endSessionBtn" class="btn danger" disabled>End + summary</button>
+      </div>
+      <div class="row gap">
+        <input id="callerText" type="text" class="grow"
+          placeholder="Or type caller's words… e.g. Sir mane alli iddira?">
+        <button id="sendCallerBtn" class="btn">Send</button>
+      </div>
+      <div id="summaryBox"></div>
+    </div>
+
+    <div class="card">
+      <h2 class="no-margin">Outgoing AI-assisted call</h2>
+      <p class="muted small">Free MVP: NOVA writes the script, you confirm,
+      then the dialer opens and you talk. Real AI outgoing talking needs a
+      telephony provider.</p>
+      <div class="grid2">
+        <label>Number
+          <input id="outNumber" type="tel" placeholder="+91 …">
+        </label>
+        <label>Purpose
+          <select id="outPurpose">
+            <option>Delivery follow-up</option>
+            <option>Appointment enquiry</option>
+            <option>Service enquiry</option>
+            <option>Customer support enquiry</option>
+            <option>Callback</option>
+          </select>
+        </label>
+      </div>
+      <label>Details
+        <input id="outDetails" type="text"
+          placeholder="e.g. Ask where my package is">
+      </label>
+      <button id="scriptBtn" class="btn">Write my script</button>
+      <div id="scriptBox"></div>
+      <label class="check">
+        <input type="checkbox" id="outConfirm">
+        I confirm this call. No payment / booking / personal details without my approval.
+      </label>
+      <div class="row gap">
+        <button id="dialBtn" class="btn primary" disabled>📞 Open dialer</button>
+        <select id="reminderMins" class="narrow">
+          <option value="15">Remind in 15 min</option>
+          <option value="30">Remind in 30 min</option>
+          <option value="60">Remind in 1 hour</option>
+          <option value="180">Remind in 3 hours</option>
+        </select>
+        <button id="reminderBtn" class="btn">Set reminder</button>
+      </div>
+      <div id="reminderList"></div>
+    </div>
+
+    <div class="row-between">
+      <h2>Screened / rejected calls</h2>
+      <button id="clearCallsBtn" class="btn small">Clear</button>
+    </div>
+    <div class="card" id="callList"><p class="muted">No calls yet.</p></div>
+  </section>
+
+  <!-- ================= VOICE PACKS ================= -->
+  <section id="tab-voices" class="tab">
+    <h1>Voice Packs</h1>
+    <p class="muted">10 genuinely different Gemini natural voices — not pitch
+    tricks. Preview uses your Gemini key/quota. Without a key or internet,
+    preview uses the labelled phone-voice fallback.</p>
+    <div class="row gap wrap" id="voiceFilters">
+      <button class="btn small filter active" data-filter="all">All</button>
+      <button class="btn small filter" data-filter="female">Female</button>
+      <button class="btn small filter" data-filter="male">Male</button>
+      <button class="btn small filter" data-filter="kannada">Kannada</button>
+      <button class="btn small filter" data-filter="english">English</button>
+      <button class="btn small filter" data-filter="hindi">Hindi</button>
+    </div>
+    <label>Speaking speed <span id="speedVal">1.0×</span>
+      <input id="voiceSpeed" type="range" min="0.7" max="1.4" step="0.05" value="1">
+    </label>
+    <div id="voiceGrid" class="voice-grid"></div>
+  </section>
+
+  <!-- ================= HISTORY ================= -->
+  <section id="tab-history" class="tab">
+    <h1>History</h1>
+    <input id="historySearch" type="search"
+      placeholder="Search summaries… caller, type, words">
+    <div id="historyList"></div>
+    <p class="muted small">Transcripts exist only for in-app AI sessions you
+    start. NOVA never records calls secretly. Delete any summary any time.</p>
+  </section>
+
+  <!-- ================= SETTINGS ================= -->
+  <section id="tab-settings" class="tab">
+    <h1>Settings</h1>
+
+    <div class="card">
+      <h2 class="no-margin">Gemini key</h2>
+      <p class="muted small">Your key stays only on this phone. It is never
+      sent anywhere except Google's Gemini API, and never goes to GitHub.
+      Get a free key from Google AI Studio.</p>
+      <p id="keyStatus" class="muted">Key: not saved</p>
+      <input id="apiKey" type="password" autocomplete="off"
+        placeholder="Paste Gemini API key">
+      <div class="row gap">
+        <button id="saveKeyBtn" class="btn primary">Save key</button>
+        <button id="testKeyBtn" class="btn">Test key</button>
+        <button id="clearKeyBtn" class="btn danger">Remove</button>
+      </div>
+      <label>Model
+        <input id="model" type="text" placeholder="gemini-flash-latest">
+      </label>
+    </div>
+
+    <div class="card">
+      <h2 class="no-margin">Assistant</h2>
+      <label>Your name (used in AI message)
+        <input id="ownerName" type="text" placeholder="Vinay">
+      </label>
+      <label>Personality
+        <select id="personality">
+          <option>Friendly</option>
+          <option>Professional</option>
+          <option>Calm</option>
+          <option>Polite</option>
+          <option>Energetic</option>
+          <option>Short and direct</option>
+        </select>
+      </label>
+      <label>Language
+        <select id="language">
+          <option value="auto">Auto-detect (Kannada first)</option>
+          <option value="kn">Kannada</option>
+          <option value="en">English</option>
+          <option value="kanglish">Kanglish</option>
+          <option value="hi">Hindi</option>
+          <option value="te">Telugu</option>
+          <option value="ta">Tamil</option>
+          <option value="ml">Malayalam</option>
+        </select>
+      </label>
+      <label>Custom instructions
+        <textarea id="customInstructions" rows="3"
+          placeholder="e.g. Always speak Kannada with delivery agents. Keep conversations short. Never share my personal information."></textarea>
+      </label>
+      <label>Delivery instructions (only these are shared)
+        <textarea id="deliveryInstructions" rows="2"
+          placeholder="e.g. Leave parcel at security desk, Gate 2."></textarea>
+      </label>
+    </div>
+
+    <div class="card">
+      <h2 class="no-margin">Call handling</h2>
+      <label class="check"><input type="checkbox" id="silenceSpam">
+        Silence ring for suspected spam/promotional (never auto-reject)</label>
+      <label class="check"><input type="checkbox" id="handleOnReject">
+        Help when I reject / miss a call</label>
+      <label>Reject help for
+        <select id="rejectScope">
+          <option value="any">Unknown + any rejected call</option>
+          <option value="unknown">Unknown callers only</option>
+        </select>
+      </label>
+      <label class="check"><input type="checkbox" id="autoMessage">
+        Auto-send AI message SMS on reject (needs SMS permission)</label>
+      <label>AI message template ({name} = your name)
+        <textarea id="messageTemplate" rows="4"></textarea>
+      </label>
+      <p class="muted small">The message always identifies NOVA as an AI
+      assistant. It never shares OTP, passwords or banking details.</p>
+    </div>
+
+    <div class="card">
+      <h2 class="no-margin">Privacy</h2>
+      <p class="muted small">Local storage only. No secret recording —
+      recording is OFF. Transcripts come only from in-app sessions you start.
+      Contacts are read only to tell known vs unknown callers.</p>
+      <div class="row gap">
+        <button id="appSettingsBtn" class="btn">Phone app settings</button>
+        <button id="deleteAllBtn" class="btn danger">Delete all my data</button>
+      </div>
+      <p class="muted small">NOVA AI CALL v1.0 • Built by Vinay • Free basic
+      features. Gemini usage uses your own key/quota — not unlimited.</p>
+    </div>
+  </section>
+</main>
+
+<nav class="bottomnav">
+  <button data-tab="home" class="active"><span>⌂</span>Home</button>
+  <button data-tab="calls"><span>📞</span>Calls</button>
+  <button data-tab="voices"><span>🎙</span>Voice Packs</button>
+  <button data-tab="history"><span>🕘</span>History</button>
+  <button data-tab="settings"><span>⚙</span>Settings</button>
+</nav>
+
+<div id="toast" role="status"></div>
+<script src="app.js"></script>
+</body>
+</html>
